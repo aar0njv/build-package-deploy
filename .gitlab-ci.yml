@@ -30,12 +30,21 @@ java-compile:
 # docker-image-build-job
 docker-build-image:
   stage: package
-  image: docker:24.0.7
+  image:
+    name: docker:24.0.7
+    docker:
+      platform: linux/amd64
+  
 
   services:
-    - docker:24.0.7-dind
+    - name: docker:24.0.7-dind
+      alias: docker
+      docker:
+        platform: linux/amd64
+
 
   variables:
+    DOCKER_DEFAULT_PLATFORM: linux/amd64
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
   
@@ -49,4 +58,3 @@ docker-build-image:
     - docker build -t $IMAGE_TAG . 
     - docker push $IMAGE_TAG
 
-  
