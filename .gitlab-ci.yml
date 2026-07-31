@@ -24,7 +24,7 @@ java-compile:
   artifacts:
     paths:
       - target/*.jar
-    expires_in: 1 hour
+    expire_in: 1 hour
 
 
 # docker-image-build-job
