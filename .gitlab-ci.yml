@@ -33,18 +33,18 @@ docker-build-image:
   image:
     name: docker:24.0.7
     docker:
-      platform: linux/amd64
+      platform: linux/arm64/v8
   
 
   services:
     - name: docker:24.0.7-dind
-      alias: docker
       docker:
-        platform: linux/amd64
+        platform: linux/arm64/v8
 
 
   variables:
-    DOCKER_DEFAULT_PLATFORM: linux/amd64
+    DOCKER_DEFAULT_PLATFORM: linux/arm64/v8
+    DOCKER_HOST: tcp://docker:2375
     DOCKER_DRIVER: overlay2
     DOCKER_TLS_CERTDIR: ""
   
@@ -57,4 +57,3 @@ docker-build-image:
   script:
     - docker build -t $IMAGE_TAG . 
     - docker push $IMAGE_TAG
-
