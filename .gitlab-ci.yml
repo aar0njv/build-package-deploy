@@ -1,0 +1,42 @@
+image: maven:3.9.9-eclipse-temurin-17
+
+stages:
+  - build 
+  - test
+  - package
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+java-compile:
+  stage: build
+  
+  before_script:
+    - echo "Verify maven installation"
+    - mvn --version
+
+  script:
+    - echo "Compiling the java code"
+    - mvn compile
+
+java-test:
+  stage: test
+
+  before_script:
+    - echo "Running java test scripts..."
+  
+  script:
+    - mvn test
+
+java-package:
+  stage: package
+
+  script:
+    - echo "Packaging Java application"
+    - mvn package
+    - java -jar target/my-app-1.0-SNAPSHOT.jar
+
+  artifacts:
+    paths:
+      - target/my-app-1.0-SNAPSHOT.jar
+    expire_in: 1 week
