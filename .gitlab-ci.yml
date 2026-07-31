@@ -7,7 +7,7 @@ stages:
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
-
+  CONTAINER_NAME: "my-java-runtime"
 
 # java-code-compilation-job
 java-compile:
@@ -46,3 +46,22 @@ docker-build-image:
   script:
     - docker build -t $IMAGE_TAG . 
     - docker push $IMAGE_TAG
+
+docker-deploy:
+  stage: deploy
+  tags:
+    - shell-executor
+  before_script:
+    - docker logout
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+
+  script:
+    # remove already existing container
+    - docker rm -f $CONTAINER_NAME || true
+    # pull docker image from the Container Registry
+    - docker pull $IMAGE_TAG
+
+    - docker run --name $CONTAINER_NAME $IMAGE_TAG
+
+
+
