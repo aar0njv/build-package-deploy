@@ -1,42 +1,52 @@
-image: maven:3.9.9-eclipse-temurin-17
 
 stages:
   - build 
-  - test
   - package
+  - deploy
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
 
+
+# java-code-compilation-job
 java-compile:
   stage: build
-  
+  tags:
+    - docker-executor
+
+  image: maven:3.9.9-eclipse-temurin-17
   before_script:
     - echo "Verify maven installation"
     - mvn --version
-
   script:
-    - echo "Compiling the java code"
-    - mvn compile
-
-java-test:
-  stage: test
-
-  before_script:
-    - echo "Running java test scripts..."
-  
-  script:
-    - mvn test
-
-java-package:
-  stage: package
-
-  script:
-    - echo "Packaging Java application"
-    - mvn package
-    - java -jar target/my-app-1.0-SNAPSHOT.jar
-
+    - mvn clean package
   artifacts:
     paths:
-      - target/my-app-1.0-SNAPSHOT.jar
-    expire_in: 1 week
+      - target/*.jar
+    expires_in: 1 hour
+
+
+# docker-image-build-job
+docker-build-image:
+  stage: package
+  image: docker:24.0.7
+
+  services:
+    - docker:24.0.7-dind
+
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""
+  
+  tags:
+    - docker-executor
+  
+  before_script:
+    - docker logout
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+  script:
+    - docker build -t $IMAGE_TAG . 
+    - docker push $IMAGE_TAG
+
+  
