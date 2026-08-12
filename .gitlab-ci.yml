@@ -1,67 +1,14 @@
-
 stages:
-  - build 
+  - build
+  - test
   - package
   - deploy
 
-variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA
-  CONTAINER_NAME: "my-java-runtime"
-
-# java-code-compilation-job
-java-compile:
-  stage: build
-  tags:
-    - docker-executor
-
-  image: maven:3.9.9-eclipse-temurin-17
-  before_script:
-    - echo "Verify maven installation"
-    - mvn --version
-  script:
-    - mvn clean package
-  artifacts:
-    paths:
-      - target/*.jar
-    expire_in: 1 hour
-
-
-# docker-image-build-job
-docker-build-image:
-  stage: package
-  image: docker:latest
-  services:
-    - docker:dind       
-  variables:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: ""
-  
-  tags:
-    - docker-executor
-  
-  before_script:
-    - docker logout
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-  script:
-    - docker build -t $IMAGE_TAG . 
-    - docker push $IMAGE_TAG
-
-docker-deploy:
+myapp-deploy:
   stage: deploy
   tags:
-    - shell-executor
-  before_script:
-    - docker logout
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-
+    - devops
+    - k8s
+    - shell
   script:
-    # remove already existing container
-    - docker rm -f $CONTAINER_NAME || true
-    # pull docker image from the Container Registry
-    - docker pull $IMAGE_TAG
-
-    - docker run --name $CONTAINER_NAME $IMAGE_TAG
-
-
-
+    - kubectl apply -f k8s/
