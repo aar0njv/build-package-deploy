@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: env-configmap-pod
+  namespace: devops-ns
+spec:
+  containers:
+  - name: app-container
+    image: nginx:1.14.2
+    envFrom:
+    - configMapRef:
+        name: app-config
